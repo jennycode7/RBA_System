@@ -18,7 +18,7 @@ class UserSerializer(serializers.ModelSerializer):
 class PropertySerializer(serializers.ModelSerializer):
     class Meta:
         model = Property
-        fields = ['title', 'description', 'price']
+        fields = ['id', 'owner', 'title', 'description', 'price']
 
 
 class SignUpSerializer(serializers.ModelSerializer):

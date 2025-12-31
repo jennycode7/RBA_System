@@ -1,33 +1,34 @@
 from rest_framework.permissions import BasePermission, SAFE_METHODS
+from rest_framework.exceptions import PermissionDenied
 
-class PropertyPermission(BasePermission):
+from rest_framework.permissions import BasePermission
 
-    def deny(self, request, message=None):
-        self.custom_message = message
-        return False
+class CanCreateProperty(BasePermission):
+    message = "You are not allowed to create a property."
 
     def has_permission(self, request, view):
-        user = request.user
-        
-        if not user.is_authenticated:
+        return request.user.has_perm("RBAS.add_property")
+
+
+
+class CanUpdateOrDeleteProperty(BasePermission):
+    message = "You do not have permission to modify this property."
+
+    def has_permission(self, request, view):
+        if not request.user or not request.user.is_authenticated:
             return False
-
-        # SUPERUSER — always allow
-        if user.is_superuser:
-            return True
         
-        # ADMIN — full CRUD
-        if user.groups.filter(name='Admin').exists():
-            return True
 
-        # HOST — add, update, but NOT delete
-        if user.groups.filter(name='Host').exists():
-            if request.method in ['POST', 'PUT', 'PATCH']:
-                return True
-            return False
+        if request.method in ["PUT", "PATCH"]:
+            return request.user.has_perm("RBAS.change_property")
 
-        # USER — only view
-        if user.groups.filter(name='User').exists():
-            if request.method in SAFE_METHODS:
-                return True 
+        elif request.method == "DELETE":
+            return request.user.has_perm("RBAS.delete_property")
+        
+        # print("print this here")
         return False
+
+    def has_object_permission(self, request, view, obj):
+        if request.user.groups.filter(name="Admin").exists():
+            return True
+        return obj.owner == request.user

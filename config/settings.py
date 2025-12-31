@@ -39,7 +39,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
 
     #local apps
-    'RBAS.apps.RbasConfig',
+    'RBAS',
     'rest_framework',
 ]
 

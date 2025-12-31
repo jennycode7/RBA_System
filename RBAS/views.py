@@ -1,8 +1,9 @@
 from rest_framework import viewsets, status, generics
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
 from .models import Property
 from .serializers import PropertySerializer, SignUpSerializer
-from .permissions import PropertyPermission
+from .permissions import CanCreateProperty, CanUpdateOrDeleteProperty
 from django.contrib.auth import authenticate, login, logout
 from rest_framework.response import Response
 
@@ -11,7 +12,7 @@ from rest_framework.response import Response
 class PropertyViewSet(generics.ListAPIView):
     queryset = Property.objects.all()
     serializer_class = PropertySerializer
-    permission_classes = [PropertyPermission]
+    permission_classes = [IsAuthenticated]
 
     def list(self, request, *args, **kwargs):
         response = super().list(request, *args, **kwargs)
@@ -34,7 +35,7 @@ class PropertyViewSet(generics.ListAPIView):
 class PropertyCreateView(generics.CreateAPIView):
     queryset = Property.objects.all()
     serializer_class = PropertySerializer
-    permission_classes = [PropertyPermission]
+    permission_classes = [IsAuthenticated, CanCreateProperty]
 
     def perform_create(self, serializer):
         serializer.save(owner=self.request.user)
@@ -43,8 +44,12 @@ class PropertyCreateView(generics.CreateAPIView):
 class PropertyModifyView(generics.RetrieveUpdateDestroyAPIView):
     queryset = Property.objects.all()
     serializer_class = PropertySerializer
-    permission_classes = [PropertyPermission]
+    permission_classes = [CanUpdateOrDeleteProperty]
     lookup_field = 'pk'
+
+    def perform_create(self, serializer):
+        serializer.save(owner=self.request.user)
+
 
 class LoginApiView(APIView):
     def post(self, request):
