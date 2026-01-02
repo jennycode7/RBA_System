@@ -47,9 +47,6 @@ class PropertyModifyView(generics.RetrieveUpdateDestroyAPIView):
     permission_classes = [CanUpdateOrDeleteProperty]
     lookup_field = 'pk'
 
-    def perform_create(self, serializer):
-        serializer.save(owner=self.request.user)
-
 
 class LoginApiView(APIView):
     def post(self, request):

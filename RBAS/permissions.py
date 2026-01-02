@@ -19,6 +19,9 @@ class CanUpdateOrDeleteProperty(BasePermission):
             return False
         
 
+        if request.method in SAFE_METHODS:
+            return True
+
         if request.method in ["PUT", "PATCH"]:
             return request.user.has_perm("RBAS.change_property")
 
@@ -26,6 +29,9 @@ class CanUpdateOrDeleteProperty(BasePermission):
             return request.user.has_perm("RBAS.delete_property")
         
         # print("print this here")
+        # print("METHOD:", request.method)
+        # print("USER PERMS:", request.user.get_all_permissions())
+
         return False
 
     def has_object_permission(self, request, view, obj):
